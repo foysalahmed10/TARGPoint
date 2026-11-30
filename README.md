@@ -9,7 +9,7 @@
 **A diffusion-based framework for conditional 3D point cloud completion.**
 
 <p align="center">
-  <img src="assets/TARGPoint_Methodology_Overview.png"
+  <img src="assets/fig1.png"
        alt="TARGPoint methodology overview"
        width="100%">
 </p>
