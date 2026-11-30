@@ -73,7 +73,6 @@ The reference environment used for the supplied v0.3.5 implementation is:
 | CUDA | 11.8 |
 | NumPy | 2.2.5 |
 | cuDNN | 9.1 |
-| GPU | NVIDIA RTX 2080 |
 
 The project metadata specifies Python >= 3.10, NumPy >= 1.23.5, and PyTorch >= 2.0.1.
 
