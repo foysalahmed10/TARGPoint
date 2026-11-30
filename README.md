@@ -1,4 +1,3 @@
-
 <div align="center">
 
 # TARGPoint: Time-Adaptive Routing-Gated Point Diffusion for 3D Point Cloud Completion
@@ -7,7 +6,7 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Task](https://img.shields.io/badge/Task-3D%20Point%20Cloud%20Completion-6f42c1)](#overview)
 
-**Research Framework for Conditional 3D Point Cloud Completion**
+**A diffusion-based framework for conditional 3D point cloud completion.**
 
 </div>
 
@@ -15,13 +14,13 @@
 
 ## Overview
 
-TARGPoint is a diffusion-based framework for conditional 3D point cloud completion. It investigates the reconstruction of missing geometric structures from partial 3D point cloud observations.
+TARGPoint is a diffusion-based framework for reconstructing missing geometric structures from partial 3D point cloud observations.
 
-This repository accompanies the TARGPoint research project and presents its methodology, dataset preparation protocol, and qualitative experimental results.
+This repository presents the research methodology, dataset preparation protocol, and qualitative experimental results of TARGPoint.
 
-**Research paper:** Currently under review.
+**Paper status:** Under review.
 
-**Code availability:** The complete source implementation, training scripts, evaluation tools, and model checkpoints are planned for public release following paper acceptance.
+**Code availability:** The complete source code, training and evaluation scripts, and model checkpoints will be released following paper acceptance.
 
 ---
 
@@ -29,24 +28,26 @@ This repository accompanies the TARGPoint research project and presents its meth
 
 <p align="center">
   <img src="assets/TARGPoint_Research_Methodology_GitHub.gif"
-       alt="TARGPoint methodology overview"
+       alt="TARGPoint research methodology"
        width="100%">
 </p>
 
 <p align="center">
-  <em>Animated overview of the TARGPoint framework.</em>
+  <em>Overview of the TARGPoint architecture and its main processing stages.</em>
 </p>
+
+---
 
 ## Dataset and Qualitative Results
 
 <p align="center">
   <img src="assets/TARGPoint_Dataset_to_Qualitative_Results.gif"
-       alt="TARGPoint dataset and qualitative completion results"
+       alt="TARGPoint dataset and qualitative point cloud completion results"
        width="100%">
 </p>
 
 <p align="center">
-  <em>Dataset examples and qualitative comparisons under 25%, 50%, and 75% missing-geometry settings.</em>
+  <em>Dataset examples and qualitative comparisons under different missing-geometry settings.</em>
 </p>
 
 The qualitative comparisons include:
@@ -58,66 +59,23 @@ The qualitative comparisons include:
 - TARGPoint (Ours)
 - Ground Truth
 
----
+Three missing-geometry settings are considered:
 
-## Installation
-
-### Requirements
-
-The reference environment used for the supplied v0.3.5 implementation is:
-
-| Component | Reference Version |
-|---|---|
-| Python | 3.10.14 |
-| PyTorch | 2.5.1 |
-| CUDA | 11.8 |
-| NumPy | 2.2.5 |
-| cuDNN | 9.1 |
-
-The project metadata specifies Python >= 3.10, NumPy >= 1.23.5, and PyTorch >= 2.0.1.
-
-Other combinations should be tested on the target hardware before running full experiments.
-
-### Create the environment
-
-```bash
-conda env create -f environment-reference.yml
-conda activate targdiff-reference
-
-python -m pip install --upgrade pip
-python -m pip install -e .
-python -m pip install -r requirements-dev.txt
-```
-
-### Verify the installation
-
-```bash
-python -c "import torch, numpy; print('PyTorch:', torch.__version__); print('NumPy:', numpy.__version__); print('CUDA available:', torch.cuda.is_available()); print('CUDA version:', torch.version.cuda)"
-```
-
-For source-tree execution:
-
-```bash
-export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
-```
+| Setting | Missing Geometry | Retained Geometry |
+|---|---:|---:|
+| 25% | 25% | 75% |
+| 50% | 50% | 50% |
+| 75% | 75% | 25% |
 
 ---
 
 ## Dataset Preparation
 
-TARGPoint uses controlled partial point cloud observations generated from complete source objects.
+TARGPoint uses complete 3D point clouds to generate controlled partial observations.
 
-The supplied dataset preparation pipeline supports three missing-geometry settings:
+### 1. Dataset organization
 
-| Setting | Missing Geometry | Retained Geometry |
-|---|---:|---:|
-| remove_25 | 25% | 75% |
-| remove_50 | 50% | 50% |
-| remove_75 | 75% | 25% |
-
-### 1. Organize the source dataset
-
-Place complete point cloud files into separate directories according to their object classes.
+Organize the complete point clouds into directories according to their object classes.
 
 ```text
 data/
@@ -126,12 +84,10 @@ data/
     │   ├── object_0001.xyz
     │   ├── object_0002.xyz
     │   └── ...
-    │
     ├── CLASS_B/
     │   ├── object_0001.xyz
     │   ├── object_0002.xyz
     │   └── ...
-    │
     └── ...
 ```
 
@@ -142,11 +98,11 @@ Supported input formats:
 - `.pts`
 - `.npy`
 
-The current loader reads XYZ coordinates from the first three columns. Additional point attributes are not used.
+The data loader reads XYZ coordinates from the first three columns. Additional point attributes are not used.
 
-### 2. Generate source-level dataset splits
+### 2. Generate dataset splits
 
-Create training, validation, and testing partitions before generating partial observations.
+Generate training, validation, and testing partitions at the original source-object level.
 
 ```bash
 python scripts/make_split_manifest.py \
@@ -158,13 +114,15 @@ python scripts/make_split_manifest.py \
     --seed 42
 ```
 
-The split is generated deterministically at the original source-object level.
+The split is generated deterministically.
 
-**Important:** All generated views from the same original object must remain in the same partition to prevent data leakage between training, validation, and testing.
+**Important:** All observations generated from the same original object must remain in the same partition to prevent data leakage.
 
-For reproducibility, preserve and reuse the original split manifest.
+Preserve the original split manifest for reproducibility.
 
-### 3. Generate controlled missingness datasets
+### 3. Generate partial point clouds
+
+Prepare the datasets with 25%, 50%, and 75% missing geometry.
 
 ```bash
 python scripts/prepare_dataset.py \
@@ -180,16 +138,16 @@ python scripts/prepare_dataset.py \
     --seed 42
 ```
 
-The preparation pipeline performs the following operations:
+The preparation pipeline:
 
-1. Loads and normalizes the complete source point cloud to a unit sphere.
-2. Generates a fixed-cardinality complete target.
-3. Creates directional partial observations at the specified missingness levels.
-4. Resamples the visible geometry to the required point count.
-5. Generates a structural representation using farthest point sampling (FPS).
-6. Saves the matched partial, structural, and complete point clouds.
+1. Loads and normalizes complete point clouds to a unit sphere.
+2. Generates fixed-cardinality complete targets.
+3. Creates partial observations at different missing-geometry levels.
+4. Resamples visible geometry to the required point count.
+5. Generates structural representations using farthest point sampling (FPS).
+6. Saves the corresponding partial, structural, and complete point clouds.
 
-The main deployable structural representation is:
+The structural representation is defined as:
 
 \[
 S = \operatorname{FPS}_{256}(P)
@@ -197,37 +155,29 @@ S = \operatorname{FPS}_{256}(P)
 
 where \(P\) is the observed partial point cloud.
 
-The structural representation is derived from the partial observation, not from the complete target.
+The structural representation is generated exclusively from the partial observation.
 
 ### 4. Prepared dataset structure
 
 ```text
 data/prepared/
-│
 ├── remove_25/
 │   ├── train/
-│   │   └── CLASS_A/
-│   │       ├── partial/
-│   │       ├── structure/
-│   │       └── full/
 │   ├── val/
 │   └── test/
-│
 ├── remove_50/
 │   ├── train/
 │   ├── val/
 │   └── test/
-│
 ├── remove_75/
 │   ├── train/
 │   ├── val/
 │   └── test/
-│
 ├── manifest.csv
 └── dataset_metadata.json
 ```
 
-Each prepared sample contains three corresponding point clouds:
+Each prepared sample contains three corresponding representations:
 
 | Representation | Points | Description |
 |---|---:|---|
@@ -255,23 +205,61 @@ python scripts/dataset_report.py \
     --output data/prepared/dataset_report.json
 ```
 
-Repeat validation for all missingness levels and their respective splits.
+Repeat validation for all missing-geometry settings and their corresponding splits.
+
+---
+
+## Installation
+
+### Requirements
+
+The reference development environment uses:
+
+| Component | Version |
+|---|---|
+| Python | 3.10.14 |
+| PyTorch | 2.5.1 |
+| CUDA | 11.8 |
+| NumPy | 2.2.5 |
+| cuDNN | 9.1 |
+| GPU | NVIDIA RTX 2080 |
+
+The project metadata specifies Python 3.10 or newer, NumPy 1.23.5 or newer, and PyTorch 2.0.1 or newer.
+
+Other combinations should be tested on the target hardware.
+
+### Create the environment
+
+```bash
+conda env create -f environment-reference.yml
+conda activate targdiff-reference
+
+python -m pip install --upgrade pip
+python -m pip install -e .
+python -m pip install -r requirements-dev.txt
+```
+
+### Verify the installation
+
+```bash
+python -c "import torch, numpy; print('PyTorch:', torch.__version__); print('NumPy:', numpy.__version__); print('CUDA available:', torch.cuda.is_available()); print('CUDA version:', torch.version.cuda)"
+```
+
+For source-tree execution:
+
+```bash
+export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
+```
 
 ---
 
 ## Model Training
 
-The supplied v0.3.5 implementation provides severity-specific training. Separate model runs are used for the different missing-geometry settings.
+TARGPoint uses separate training runs for different missing-geometry settings.
 
 ### Reference configuration
 
-The stability-first reference configuration is:
-
-```text
-configs/v035_stable_vpred_2048.json
-```
-
-Its main settings are:
+The reference training configuration uses the following settings:
 
 | Parameter | Value |
 |---|---:|
@@ -285,15 +273,19 @@ Its main settings are:
 | Training epochs | 1,500 |
 | Batch size | 8 |
 | Learning rate | 0.0001 |
-| Optimizer weight decay | 0.0001 |
+| Weight decay | 0.0001 |
 | Random seed | 42 |
 | EMA | Disabled |
 
-This is the recommended stability-first configuration in the supplied v0.3.5 source package. It should not be interpreted as independent proof that the final manuscript results have been reproduced.
+The corresponding configuration will be provided with the complete source release as:
+
+```text
+configs/stable_vpred_2048.json
+```
 
 ### 1. GPU preflight
 
-Before starting a full training run, perform the GPU A/B preflight:
+Before starting a full training run, check the GPU training configuration.
 
 ```bash
 python scripts/gpu_ab_preflight.py \
@@ -302,16 +294,14 @@ python scripts/gpu_ab_preflight.py \
     --batches 30
 ```
 
-The preflight compares the historical legacy control and the stability-first v-prediction branch in separate CUDA processes.
+### 2. Training preflight
 
-Proceed to training only after checking the preflight results.
-
-### 2. One-epoch training preflight
+Run a short training experiment to verify the training pipeline.
 
 ```bash
 CUDA_LAUNCH_BLOCKING=1 \
 python scripts/train.py \
-    --config configs/v035_stable_vpred_2048.json \
+    --config configs/stable_vpred_2048.json \
     --train-root data/prepared/remove_50/train \
     --val-root data/prepared/remove_50/val \
     --output runs/remove_50_preflight \
@@ -319,24 +309,20 @@ python scripts/train.py \
     --epochs 1
 ```
 
-This short run checks the training path before committing to a long experiment.
-
-### 3. Full model training
+### 3. Full training
 
 Example training command for the 50% missing-geometry setting:
 
 ```bash
 python scripts/train.py \
-    --config configs/v035_stable_vpred_2048.json \
+    --config configs/stable_vpred_2048.json \
     --train-root data/prepared/remove_50/train \
     --val-root data/prepared/remove_50/val \
     --output runs/remove_50 \
     --device cuda:0
 ```
 
-The reference configuration specifies 1,500 training epochs and a batch size of 8.
-
-Repeat the training procedure independently for:
+Repeat the training procedure for all three settings:
 
 ```text
 25% missing geometry  →  runs/remove_25/
@@ -344,9 +330,9 @@ Repeat the training procedure independently for:
 75% missing geometry  →  runs/remove_75/
 ```
 
-A validation dataset should always be supplied through `--val-root` for publication-oriented training.
+Validation data should be provided for model selection.
 
-When validation data are provided, `best.pt` is selected using validation loss. Without `--val-root`, checkpoint selection falls back to training loss.
+When validation data are supplied, the best checkpoint is selected using validation loss.
 
 ### 4. Training outputs
 
@@ -357,7 +343,6 @@ runs/
     │   ├── best.pt
     │   ├── latest.pt
     │   └── epoch_0100.pt
-    │
     ├── history.jsonl
     ├── resolved_config.json
     ├── run_metadata.json
@@ -368,7 +353,7 @@ runs/
 
 ## Model Evaluation
 
-Evaluate the trained checkpoint using the corresponding held-out test dataset.
+Evaluate the trained model using the corresponding held-out test dataset.
 
 ### Evaluation command
 
@@ -420,7 +405,7 @@ To export individual completed point clouds, add:
 --save-predictions
 ```
 
-The evaluator also supports:
+Available checkpoint selection options:
 
 ```bash
 --weights raw
@@ -428,7 +413,7 @@ The evaluator also supports:
 --weights auto
 ```
 
-For reproducible paper reporting, explicitly record the selected weight set and evaluation configuration.
+For reproducible evaluation, record the selected checkpoint weights, configuration, and random seed.
 
 ---
 
@@ -452,7 +437,7 @@ The inference pipeline:
 
 1. Loads the partial point cloud.
 2. Applies optional normalization when requested.
-3. Resamples the partial observation to the model's required point count.
+3. Resamples the partial observation to the required point count.
 4. Generates the structural representation using FPS.
 5. Performs conditional diffusion-based completion.
 6. Exports the completed point cloud and associated metadata.
@@ -463,7 +448,7 @@ If normalization is required to match the training preprocessing, add:
 --normalize-partial
 ```
 
-The output remains in the normalized coordinate frame when this option is used. Automatic inverse transformation to the original coordinate frame is not performed.
+When this option is used, the output remains in the normalized coordinate frame. Automatic inverse transformation to the original coordinate frame is not performed.
 
 ### Inference outputs
 
@@ -495,25 +480,25 @@ python -m compileall -q src scripts tests
 
 ## Repository Structure
 
-The planned full repository structure after the source-code release is:
+The repository will contain the following components when the complete implementation is released.
 
 ```text
 TARGPoint/
-│
 ├── assets/
 │   ├── TARGPoint_Research_Methodology_GitHub.gif
 │   └── TARGPoint_Dataset_to_Qualitative_Results.gif
 │
 ├── configs/
 │   ├── debug_smoke.json
-│   ├── paper_controlled_2048.json
-│   └── v035_stable_vpred_2048.json
+│   └── stable_vpred_2048.json
+│
+├── data/
+│   └── README.md
 │
 ├── docs/
 │   ├── DATA_PREPARATION.md
 │   ├── EVALUATION.md
-│   ├── REPRODUCIBILITY.md
-│   └── ...
+│   └── REPRODUCIBILITY.md
 │
 ├── scripts/
 │   ├── make_split_manifest.py
@@ -523,8 +508,7 @@ TARGPoint/
 │   ├── gpu_ab_preflight.py
 │   ├── train.py
 │   ├── evaluate.py
-│   ├── infer.py
-│   └── ...
+│   └── infer.py
 │
 ├── src/
 │   └── targdiff/
@@ -536,11 +520,9 @@ TARGPoint/
 │       ├── engine.py
 │       ├── evaluation.py
 │       ├── losses.py
-│       ├── metrics.py
-│       └── ...
+│       └── metrics.py
 │
 ├── tests/
-│
 ├── environment-reference.yml
 ├── requirements.txt
 ├── requirements-dev.txt
@@ -549,36 +531,32 @@ TARGPoint/
 └── README.md
 ```
 
-**Implementation note:** The supplied v0.3.5 source package currently uses `targdiff` as its internal Python package name. This name is retained in the documented source layout.
-
 ---
 
 ## Reproducibility
 
-For reproducible experiments, preserve the following materials together:
+For reproducible experiments, preserve the following materials:
 
 1. Source-code version and commit hash.
 2. Original source-object split manifest.
 3. Prepared dataset manifest and metadata.
-4. Resolved model configuration.
+4. Model configuration.
 5. Python, PyTorch, CUDA, and GPU environment information.
 6. Training logs and checkpoints.
 7. Evaluation configuration and random seeds.
 8. Per-sample evaluation metrics.
 
-The test set must remain untouched during model and configuration selection.
-
-The supplied v0.3.5 release-preparation package does not independently establish reproduction of all final manuscript table values. Scientific results should be reported only from verified, frozen code, configuration, dataset, and checkpoint states.
+The test set should remain separate from model and configuration selection.
 
 ---
 
 ## Code Availability
 
-The manuscript is currently under review.
+The associated research manuscript is currently under review.
 
 The complete source implementation, training and evaluation scripts, configuration files, and additional reproducibility materials are planned for public release following paper acceptance.
 
-The current repository presentation does not include the training datasets or model checkpoints.
+The current repository presents the research methodology and qualitative results. Training datasets and model checkpoints are not included.
 
 ---
 
@@ -586,7 +564,7 @@ The current repository presentation does not include the training datasets or mo
 
 The associated manuscript is currently under review.
 
-Publication details and the final BibTeX citation will be added following paper acceptance and public availability.
+Publication information and the BibTeX citation will be added following paper acceptance and public availability.
 
 ---
 
@@ -594,4 +572,4 @@ Publication details and the final BibTeX citation will be added following paper 
 
 A license has not yet been selected for this repository.
 
-Until an open-source license is added, public visibility should not be interpreted as permission to reuse, modify, or redistribute the source materials.
+Until an open-source license is added, public visibility should not be interpreted as permission to reuse, modify, or redistribute the repository materials.
