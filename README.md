@@ -222,7 +222,6 @@ The reference development environment uses:
 | CUDA | 11.8 |
 | NumPy | 2.2.5 |
 | cuDNN | 9.1 |
-| GPU | NVIDIA RTX 2080 |
 
 The project metadata specifies Python 3.10 or newer, NumPy 1.23.5 or newer, and PyTorch 2.0.1 or newer.
 
@@ -270,8 +269,6 @@ The reference training configuration uses the following settings:
 | Prediction type | v-prediction |
 | Noise schedule | Linear |
 | Reverse variance | Posterior |
-| Training epochs | 1,500 |
-| Batch size | 8 |
 | Learning rate | 0.0001 |
 | Weight decay | 0.0001 |
 | Random seed | 42 |
