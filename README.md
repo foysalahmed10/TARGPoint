@@ -6,8 +6,6 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Task](https://img.shields.io/badge/Task-3D%20Point%20Cloud%20Completion-6f42c1)](#overview)
 
-**A diffusion-based framework for conditional 3D point cloud completion.**
-
 <p align="center">
   <img src="assets/fig1.png"
        alt="TARGPoint methodology overview"
