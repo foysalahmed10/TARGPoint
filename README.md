@@ -23,10 +23,6 @@ The manuscript is under review. This repository currently provides visualization
 ## Methodology
 
 <p align="center">
-  <img src="assets/TARGPoint_Methodology_Overview.png" alt="TARGPoint methodology" width="100%">
-</p>
-
-<p align="center">
   <img src="assets/TARGPoint_Research_Methodology_GitHub.gif" alt="Animated methodology overview" width="100%">
 </p>
 
