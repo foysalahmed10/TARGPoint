@@ -1,5 +1,12 @@
 <div align="center">
 
+
+<p align="center">
+  <img src="assets/TARGPoint_PointCloud_Completion.gif"
+       alt="TARGPoint progressive point cloud completion"
+       width="100%">
+</p>
+
 # TARGPoint: Time-Adaptive Routing-Gated Point Diffusion for 3D Point Cloud Completion
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -24,11 +31,6 @@ This repository presents the research methodology, dataset preparation protocol,
 
 **Code availability:** The complete source code, training and evaluation scripts, and model checkpoints will be released following paper acceptance.
 
-<p align="center">
-  <img src="assets/TARGPoint_PointCloud_Completion.gif"
-       alt="TARGPoint progressive point cloud completion"
-       width="100%">
-</p>
 
 ---
 
