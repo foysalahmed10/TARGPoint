@@ -24,6 +24,12 @@ This repository presents the research methodology, dataset preparation protocol,
 
 **Code availability:** The complete source code, training and evaluation scripts, and model checkpoints will be released following paper acceptance.
 
+<p align="center">
+  <img src="assets/TARGPoint_PointCloud_Completion.gif"
+       alt="TARGPoint progressive point cloud completion"
+       width="100%">
+</p>
+
 ---
 
 ## Methodology
